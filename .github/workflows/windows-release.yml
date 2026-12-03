@@ -2,15 +2,24 @@ name: Windows release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing version tag to build and publish
+        required: true
+        type: string
 permissions:
   contents: write
 jobs:
   build-test-release:
     runs-on: windows-2025
     timeout-minutes: 15
+    env:
+      RELEASE_TAG: ${{ inputs.version || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: refs/tags/${{ inputs.version || github.ref_name }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -34,4 +43,4 @@ jobs:
         run: |
           $sha = (Get-FileHash dist/ToyokoInnHunter.exe -Algorithm SHA256).Hash.ToLowerInvariant()
           "$sha  ToyokoInnHunter.exe" | Set-Content dist/SHA256SUMS.txt -Encoding ascii
-          gh release create "$env:GITHUB_REF_NAME" dist/ToyokoInnHunter.exe dist/SHA256SUMS.txt --repo "$env:GITHUB_REPOSITORY" --verify-tag --title "東橫空房追蹤工具 $env:GITHUB_REF_NAME" --notes-file .github/release-notes.md
+          gh release create "$env:RELEASE_TAG" dist/ToyokoInnHunter.exe dist/SHA256SUMS.txt --repo "$env:GITHUB_REPOSITORY" --verify-tag --title "東橫空房追蹤工具 $env:RELEASE_TAG" --notes-file .github/release-notes.md
