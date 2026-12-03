@@ -35,8 +35,15 @@ jobs:
         run: |
           $license = python -c "import sys; from pathlib import Path; print(Path(sys.base_prefix) / 'LICENSE.txt')"
           python -m PyInstaller --clean --onefile --console --name ToyokoInnHunter --add-data "index.html:." --add-data "hotels.json:." --add-data "${license}:." app.py
+      - name: Fetch smoke test matching the workflow revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: release-validation
+          sparse-checkout: tests
+          persist-credentials: false
       - name: Smoke-test packaged executable
-        run: python tests/smoke_windows.py dist/ToyokoInnHunter.exe
+        run: python release-validation/tests/smoke_windows.py dist/ToyokoInnHunter.exe
       - name: Publish tested download
         shell: pwsh
         env:

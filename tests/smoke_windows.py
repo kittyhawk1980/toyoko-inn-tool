@@ -42,7 +42,7 @@ def main():
         # The EXE should work without access to a command-line Python.
         env.pop("PYTHONHOME", None)
         env.pop("PYTHONPATH", None)
-        env["PATH"] = os.path.join(env["SystemRoot"], "System32")
+        env["PATH"] = os.path.join(os.environ["SystemRoot"], "System32")
         command = [str(executable), "--no-browser", "--port", str(port)]
         day = str(date.today() + timedelta(days=35))
         for restart in (False, True):
