@@ -15,6 +15,7 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 15
     env:
+      PYTHONUTF8: '1'
       RELEASE_TAG: ${{ inputs.version || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
