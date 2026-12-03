@@ -1,0 +1,8 @@
+*.sqlite3*
+*.db
+__pycache__/
+.venv*/
+build/
+dist/
+.env
+*.log

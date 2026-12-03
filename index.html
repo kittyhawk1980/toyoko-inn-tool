@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>東横INN · 個人空房追蹤</title>
+<script>
+const themeKey = 'vacancy-notebook-theme';
+const savedTheme = localStorage.getItem(themeKey);
+document.documentElement.dataset.theme = savedTheme === 'dark' || savedTheme === 'light'
+    ? savedTheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>
+<style>
+:root{--ink:#163e70;--muted:#466285;--line:#bed3ec;--paper:#edf6ff}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Microsoft JhengHei",sans-serif}main{max-width:1050px;padding:0 32px 80px;margin:auto}.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}h1,h2,h3{font-family:Georgia,"PMingLiU",serif;margin:0}h1{font-size:23px;letter-spacing:.08em;line-height:1.35}h2{font-size:27px}p{margin:8px 0;color:var(--muted)}section{padding:28px 0;border-bottom:1px solid var(--line)}button,input{font:inherit;border:1px solid #7793b5;border-radius:5px;padding:9px 13px;background:#ffffff;color:var(--ink)}button{cursor:pointer}button:hover{border-color:var(--ink)}button:disabled{opacity:.6;cursor:wait}button.primary{background:var(--ink);border-color:var(--ink);color:white}form{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:12px;align-items:end;margin-top:16px}label{font-size:14px;font-weight:bold}input{display:block;width:100%;min-width:0;margin-top:5px}small,a{color:var(--muted)}.empty{padding:26px;border:1px dashed var(--line);margin-top:18px;text-align:center}.row{border-top:1px solid var(--line);padding:17px 0}.night{display:inline-block;padding:3px 9px;margin:4px;background:#d5e9ff;border-radius:4px}.error{color:#974323}.log{margin:6px 0}summary{cursor:pointer}#msg{min-height:1.5em}.actions{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:760px){main{padding:0 18px 30px}form{grid-template-columns:repeat(2,minmax(0,1fr))}form label:first-child,form button{grid-column:1/-1}.bar{align-items:start}}
+:root { color-scheme: light }
+[data-theme="light"] button.primary { background:#095cb5; border-color:#095cb5 }
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #0b1c36;
+    --ink: #e8f1ff;
+    --muted: #b6cae4;
+    --line: #384f70;
+}
+[data-theme="dark"] :is(button,input) { background: #142c4b; border-color: #6986ab }
+[data-theme="dark"] button.primary { background: #95c5ff; color: #09264b }
+[data-theme="dark"] .night { background: #1c385c }
+[data-theme="dark"] .error { color: #ffa988 }
+html { scroll-padding-top: 66px }
+header { position:sticky; top:0; z-index:5; background:var(--paper); border-bottom:1px solid var(--line) }
+.header-inner { max-width:1050px; margin:auto; padding:7px 32px; display:flex; align-items:center; justify-content:space-between; gap:8px }
+.brand { display:flex; align-items:center; gap:12px }
+.brand h1 { display:inline-flex; align-items:center; gap:6px; line-height:1; vertical-align:middle }
+.brand h1 img { display:block }
+.brand-word { height:auto }
+[data-theme="dark"] .brand h1 { background:#fff; border-radius:4px; padding:2px 4px }
+.brand p { margin:0; font-size:13px }
+header button { height:34px; padding:0 10px; font-size:13px }
+#theme { width:34px; padding:0; border-radius:50%; display:grid; place-items:center }
+#theme svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+[data-theme="light"] .sun, [data-theme="dark"] .moon { display:none }
+@media(max-width:760px) {
+    .header-inner { padding:5px 14px }
+    .brand h1 { font-size:20px }
+    .brand p { font-size:11px }
+    .actions { flex-wrap:nowrap; gap:5px }
+}
+</style>
+<style>
+#notify { display:inline-flex; gap:6px; align-items:center }
+.switch-track { display:inline-flex; align-items:center; width:30px; height:18px; padding:2px; border-radius:12px; background:var(--muted) }
+.switch-track::after { content:""; width:14px; height:14px; border-radius:50%; background:white }
+#notify[aria-checked="true"] .switch-track { justify-content:flex-end; background:#146cc3 }
+@media(max-width:550px) {
+    .header-inner { flex-wrap:wrap; gap:4px 10px }
+    html { scroll-padding-top:82px }
+}
+</style>
+<header><div class="header-inner">
+    <div class="brand"><h1><img class="brand-mark" alt="" width="24" height="24" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iaWNvbiIgZGF0YS1uYW1lPSJpY29uIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgc3R5bGU9ImZpbGw6ICNmZmY7Ii8+CiAgPHBhdGggZD0ibTQ2NC45Niw0Ny4wNGgtMTUwLjcyYy0yLjg1LDAtNS4xNy0yLjMtNS4xOC01LjE1di0xNS44OWgtMTIuOTZ2MTUuODljLS4wMiwyLjg1LTIuMzMsNS4xNS01LjE4LDUuMTVoLTk0LjAyYy0yLjg1LDAtNS4xNS0yLjI4LTUuMTctNS4xMnYtMTUuOTJoLTEyLjk2djE1Ljg3YzAsMi44Ni0yLjMyLDUuMTctNS4xNyw1LjE3aC04MS43NmwxMi45NiwxMi45Nmg2OC44M2MyLjg1LjAyLDUuMTUsMi4zNCw1LjE1LDUuMTh2OS4wN2MwLDIuODYtMi4zMSw1LjE3LTUuMTcsNS4xN2gtNTkuNjh2ODIuMzhoNDMuMDFjMi43OSwwLDMuOTEsMi43OSwxLjgxLDQuODlMMjYsMjk5LjQzbDkuMTYsOS4xNiwxMzguODYtMTM4Ljg1di4wMmMxLjk4LTEuOTgsNC43My0uNzksNC43MywyLjE4aDB2MzYuNjZoMTIuOTZ2LTQxLjY3Yy4wNC0yLjgzLDIuMzMtNS4xMSw1LjE3LTUuMTJoNTkuNjl2LTgyLjM4aC01OS42OWMtMi44MywwLTUuMTMtMi4zLTUuMTctNS4xMnYtOS4xOWMuMDQtMi44MiwyLjMyLTUuMSw1LjE1LTUuMTJoOTQuMDhjMi44NC4wMiw1LjE0LDIuMzIsNS4xNSw1LjE2djE0My40NWgxMi45NlY2NS4xNWMuMDItMi44MywyLjMxLTUuMTMsNS4xNS01LjE1aDQ0LjA3YzIuODMuMDIsNS4xMSwyLjMxLDUuMTQsNS4xNHY5LjE3Yy0uMDMsMi44My0yLjMxLDUuMTEtNS4xNCw1LjEzaC0xMy41OHYxMi45NmgzMi4yOGMyLjg2LDAsNS4xNywyLjMxLDUuMTgsNS4xNnYyLjY1Yy0uMDIsMi44NS0yLjMzLDUuMTUtNS4xOCw1LjE1aC0zMi4yOHY3Ni4wNGgxOC44OWMyLjc5LDAsMy45MSwyLjc5LDEuODEsNC45aDBsLTIyLjMyLDIyLjMyaDE4LjMybDI3LjIxLTI3LjIxaC4wM2wyNy4yMSwyNy4yMWgxOC4zMmwtMjIuMzQtMjIuMzNjLTIuMDgtMi4xLS45Ny00Ljg3LDEuODEtNC44N2gxOC45MXYtNzYuMDRoLTMyLjI4Yy0yLjg2LDAtNS4xNy0yLjMtNS4xOC01LjE1di0yLjY1Yy4wMi0yLjg1LDIuMzMtNS4xNSw1LjE4LTUuMTVoMzIuMjh2LTEyLjk2aC0xMy41OGMtMi44NC0uMDItNS4xMy0yLjMxLTUuMTUtNS4xNXYtOS4xNGMuMDItMi44MywyLjMxLTUuMTMsNS4xNS01LjE1aDI2LjUzYzMuNTgsMCw2LjQ4LDIuOTEsNi40OCw2LjQ5aDB2MzMzLjJoMGMwLDIuNjctMi43OSwzLjk1LTQuODksMi4xMWwtNTUuODctNTUuODctOS4xNiw5LjE2LjA2LjA3djY1LjA4aDEyLjk2di00NS4xM2gwYzAtMi42NywyLjc4LTMuOTUsNC44OS0yLjExbDQ3LjE4LDQ3LjE4aDE3Ljc5VjQ3LjA0aC4wNCwwWk0xMjYuODcsOTcuNTFjLjA0LTIuODMsMi4zMy01LjEsNS4xNi01LjExaDQxLjU3YzIuODYsMCw1LjE3LDIuMzMsNS4xNyw1LjE3djExLjQ0YzAsMi44Ni0yLjMxLDUuMTctNS4xNyw1LjE3aC00MS41N2MtMi44MywwLTUuMTItMi4yOC01LjE2LTUuMTF2LTExLjU3aDBabTUuMTYsNTEuMzRjLTIuODMsMC01LjEyLTIuMjgtNS4xNi01LjExdi0xMS40OGMuMDQtMi44MywyLjMzLTUuMSw1LjE2LTUuMTFoNDEuNTdjMi44NiwwLDUuMTcsMi4zMyw1LjE3LDUuMTh2MTEuMzVjMCwyLjg2LTIuMzEsNS4xNy01LjE3LDUuMTdoLTQxLjU3Wm0xMTEuNTktNS4xNGMtLjAyLDIuODQtMi4zMyw1LjE0LTUuMTcsNS4xNGgtNDEuNTdjLTIuODMsMC01LjEzLTIuMjktNS4xNy01LjEydi0xMS40NmMuMDQtMi44MywyLjMzLTUuMTEsNS4xNy01LjEyaDQxLjU3YzIuODQsMCw1LjE0LDIuMyw1LjE3LDUuMTR2MTEuNDNabS00Ni43NC01MS4zMmg0MS41N2MyLjg0LDAsNS4xNCwyLjMsNS4xNyw1LjE0djExLjUxYy0uMDIsMi44My0yLjMzLDUuMTMtNS4xNyw1LjE0aC00MS41N2MtMi44MywwLTUuMTMtMi4zLTUuMTctNS4xMnYtMTEuNTVjLjA0LTIuODMsMi4zMy01LjExLDUuMTctNS4xMm0xODUuMjcsNzAuODljLS4wMiwyLjgzLTIuMjksNS4xMS01LjEyLDUuMTVoLTE0LjI3Yy0yLjgxLS4wNC01LjA5LTIuMy01LjExLTUuMTJ2LTguMzNjLjA0LTIuODMsMi4zMy01LjEyLDUuMTgtNS4xMmgxNC4xNWMyLjg2LDAsNS4xNywyLjMsNS4xOCw1LjE2djguMjdoMFptMC0zMS41NGMtLjAyLDIuODUtMi4zMyw1LjE1LTUuMTgsNS4xNWgtMTQuMTVjLTIuODUsMC01LjE0LTIuMjktNS4xOC01LjEydi04LjMzYy4wNC0yLjg0LDIuMzMtNS4xMiw1LjE4LTUuMTJoMTQuMTVjMi44NiwwLDUuMTcsMi4zLDUuMTgsNS4xNXY4LjI3aDBabTM3LjQ2LDMxLjU2Yy0uMDIsMi44Mi0yLjMsNS4xLTUuMTIsNS4xNGgtMTQuMjdjLTIuODItLjA0LTUuMS0yLjMyLTUuMTItNS4xNXYtOC4yN2MuMDItMi44NSwyLjMzLTUuMTUsNS4xOC01LjE1aDE0LjE1YzIuODUsMCw1LjE2LDIuMyw1LjE4LDUuMTR2OC4zaDBabS0xOS4zMy00NC45OGgxNC4xNWMyLjg1LDAsNS4xNiwyLjMsNS4xOCw1LjE0djguM2MtLjAyLDIuODUtMi4zNCw1LjE0LTUuMTgsNS4xNGgtMTQuMTVjLTIuODYsMC01LjE3LTIuMy01LjE4LTUuMTV2LTguMjdjLjAyLTIuODUsMi4zMy01LjE1LDUuMTgtNS4xNW0uNTktNDQuMDJjLS4wMiwyLjgzLTIuMzEsNS4xMy01LjE1LDUuMTVoLTE0LjIxYy0yLjg1LS4wMi01LjE1LTIuMzMtNS4xNS01LjE3di05LjFjMC0yLjg1LDIuMzEtNS4xNSw1LjE1LTUuMTdoMTQuMjFjMi44My4wMiw1LjEzLDIuMzIsNS4xNSw1LjE1djkuMTRoMFptLTExNC41LDc0LjY0aC0xMi45NnYtNjkuNWgxMi45NnY2OS40OWgwWm00NS4zNC0zMC42MmgtMTIuOTZ2LTM4Ljg3aDEyLjk2djM4Ljg3Wm0tODYuNTIsMzE2LjcybDkuMTYsOS4xNi00MS44LDQxLjc5LTkuMTYtOS4xNiwyMi4wNy0yMi4wN2gwYzIuMDItMi4wMiwyLjAyLTUuMywwLTcuMzJsLTY3LjY1LTY3LjY1Yy0yLjAyLTIuMDEtNS4yOC0yLjAxLTcuMywwbC0zLjIyLDMuMjItOS4xNi05LjE2LDIyLjktMjIuOSw5LjE2LDkuMTYtMy4yMiwzLjIyYy0yLjAyLDIuMDMtMi4wMiw1LjMsMCw3LjMybDY3LjYzLDY3LjYyYzIuMDIsMi4wMiw1LjMsMi4wMiw3LjMyLDBsMy4yNC0zLjI0aC4wM1ptMzMuMzUtMjAxLjU5bDkzLjI4LDkzLjI4LTkuMTYsOS4xNi0uMDYtLjA2di4wNmgtMTUzLjY5Yy0yLjc4LjE5LTMuODQsMy4wNS0xLjk1LDQuOTVsNjIuNTcsNjIuNTZjMi4wMiwyLjAyLDUuMywyLjAxLDcuMzEsMGgwbDM2LjUtMzYuNSw5LjE2LDkuMTYtNTYuMjEsNTYuMi05LjE2LTkuMTYsMy4yMS0zLjIxaDBjMi4wMi0yLjAzLDIuMDItNS4zMSwwLTcuMzRsLTgwLjQ2LTgwLjQ1LDkuMTYtOS4xNmgxNTMuNzNjMi44LS4xOCwzLjg2LTMuMDYsMS45Ny00Ljk2bC03NS4zNy03NS4zNyw5LjE2LTkuMTVoMFptLTE5LjMzLTE5LjI2bC05LjE2LDkuMTYtNDEuOTgtNDEuOThoMTguMzJsMzIuODIsMzIuODJoMFoiIHN0eWxlPSJmaWxsOiAjMDA0ODlkOyIvPgo8L3N2Zz4="><img class="brand-word" alt="東横INN" width="98" src="data:image/png;base64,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"></h1><p>空房追蹤工具</p></div>
+    <div class="actions">
+        <button id="theme" type="button" aria-label="切換深色模式">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="moon" d="M20.6 14.2A8.8 8.8 0 0 1 9.8 3.4a9 9 0 1 0 10.8 10.8Z"/>
+                <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+            </svg>
+        </button>
+        <button id="notify" type="button" role="switch" aria-checked="false" aria-label="桌面通知"><span class="switch-track" aria-hidden="true"></span>桌面通知<span id="notifyState" aria-hidden="true">關</span></button>
+        <button id="testNotify" type="button">測試通知</button>
+    </div>
+</div></header>
+<main>
+<section><h2>新增追蹤</h2><p>兩端日期都算入住日。每天獨立查詢 1 人 1 房、一般旅客、吸菸不限。</p>
+<form id="form"><label>飯店分店<input list="choices" id="hotel" placeholder="輸入分店名稱或代碼" required autocomplete="off"></label><datalist id="choices"></datalist><label>第一個入住日<input type="date" id="first" required></label><label>最後入住日<input type="date" id="last" required></label><button class="primary">加入願望清單</button></form><div id="msg" role="status"></div></section>
+<section><div class="bar"><h2>我的願望清單</h2><button id="check">立即查房</button></div><p id="status">正在連線…</p><div id="list"></div></section>
+<section><h2>空房通知紀錄</h2><p>首次有房或再次釋出時記錄，保留顯示最近 100 筆。</p><div id="logs"></div></section></main>
+<script>
+const $=id=>document.getElementById(id);
+function updateThemeButton() {
+    const label = document.documentElement.dataset.theme === 'dark' ? '切換淺色模式' : '切換深色模式';
+    $('theme').title = label;
+    $('theme').setAttribute('aria-label', label);
+}
+updateThemeButton();
+$('theme').onclick = () => {
+    const root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(themeKey, root.dataset.theme);
+    updateThemeButton();
+};
+const el=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n};
+const fmt=t=>new Date(t*1000).toLocaleString('zh-TW',{hour12:false});
+const localDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+let hotels={},lastSeen=Number(localStorage.seen||0),pending=false;
+const today=localDate(new Date());
+$('first').min=$('first').value=$('last').min=$('last').value=today;
+$('first').onchange=()=>{$('last').min=$('first').value;if($('last').value<$('first').value)$('last').value=$('first').value};
+async function post(path,data){const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!res.ok)throw Error((await res.json()).error||'操作失敗');}
+function booking(code,day){const end=new Date(day+'T12:00:00');end.setDate(end.getDate()+1);return 'https://www.toyoko-inn.com/china/search/result/room_plan/?'+new URLSearchParams({hotel:code,start:day,end:localDate(end),smoking:'all',room:1,people:1})}
+function link(code,day,text){const a=el('a',text);a.href=booking(code,day);a.target='_blank';a.rel='noopener';return a}
+function card(w){const root=el('article',''),row=el('div','','row'),info=el('div','');info.append(el('h3',hotels[w.hotel]),el('small',w.first+' — '+w.last));const remove=el('button','移除');remove.onclick=async()=>{try{await post('/remove',{id:w.id});await refresh()}catch(e){$('msg').textContent=e.message}};row.append(info,remove);root.append(row);
+const yes=w.nights.filter(n=>n.state==='有空房'),bad=w.nights.filter(n=>n.state==='查詢失敗');
+const start=w.first>today?w.first:today,total=Math.max(0,1+(Date.parse(w.last)-Date.parse(start))/86400000);
+root.append(el('p',!total?'追蹤已到期':(yes.length?'有空房 '+yes.length+' 晚':w.nights.length===total&&!bad.length?'目前無可訂房':'尚未確認有房')+(bad.length?' · '+bad.length+' 晚查詢失敗':'')+(total>w.nights.length?' · 待查 '+(total-w.nights.length)+' 晚':'')));
+for(const n of yes){const a=link(w.hotel,n.day,n.day+' ↗');a.className='night';root.append(a)}
+if(w.nights.length){const d=el('details','');d.open=openRows.has(w.id);d.ontoggle=()=>{if(d.isConnected){if(d.open)openRows.add(w.id);else openRows.delete(w.id)}};d.append(el('summary','查看逐晚結果'));for(const n of w.nights)d.append(el('p',n.day+'　'+n.state+'　'+fmt(n.checked)));root.append(d)}return root}
+const openRows=new Set();
+async function refresh(){if(pending)return;pending=true;try{const res=await fetch('/state');if(!res.ok)throw Error();const s=await res.json();$('status').textContent=s.busy?'正在逐晚查詢官網…':'每 15 分鐘查詢 · 下次 '+fmt(s.next);$('check').disabled=s.busy||!s.wishes.length;
+$('list').replaceChildren(...(s.wishes.length?s.wishes.map(card):[el('p','願望清單是空的。選擇分店與日期，開始追蹤。','empty')]));
+$('logs').replaceChildren(...(s.alerts.length?s.alerts.map(a=>{const p=el('p',fmt(a.stamp)+'　','log');p.append(link(a.hotel,a.day,hotels[a.hotel]+' · '+a.day+' 有房 ↗'));return p}):[el('p','尚無空房通知。')]));
+if(s.alerts[0]?.id>lastSeen){
+    const fresh=s.alerts.filter(a=>a.id>lastSeen);
+    if(notificationsEnabled()){
+        sendDesktop('東橫 INN 有空房',hotels[fresh[0].hotel]+' · '+fresh[0].day+(fresh.length>1?' 等 '+fresh.length+' 筆':'')).catch(reportNotice);
+    }
+    localStorage.seen=lastSeen=s.alerts[0].id;
+}
+}catch(e){$('status').textContent='無法更新，請確認本機服務仍在執行。'}finally{pending=false}}
+$('form').onsubmit=async e=>{e.preventDefault();try{const code=$('hotel').value.trim().split(' ')[0];if(!hotels[code])throw Error('請從建議清單選擇分店');await post('/add',{hotel:code,first:$('first').value,last:$('last').value});$('msg').textContent='已加入追蹤';await refresh()}catch(e){$('msg').textContent=e.message}};
+$('check').onclick=async()=>{try{await post('/check',{});$('msg').textContent='已要求查房';await refresh()}catch(e){$('msg').textContent=e.message}};
+const noticeKey='vacancy-desktop-alerts';
+function notificationsEnabled(){
+    return window.Notification?.permission==='granted' && localStorage.getItem(noticeKey)!=='off';
+}
+function notice(){
+    const enabled=notificationsEnabled();
+    $('notify').setAttribute('aria-checked',String(enabled));
+    $('notifyState').textContent=enabled?'開':'關';
+}
+function reportNotice(error){ $('msg').textContent=error.message }
+async function allowDesktop(){
+    if(!window.Notification) throw Error('此瀏覽器不支援桌面通知。');
+    let permission=Notification.permission;
+    if(permission==='default') permission=await Notification.requestPermission();
+    if(permission!=='granted') throw Error(permission==='denied'
+        ? '桌面通知已封鎖。請在網址列的網站設定允許通知，再重試。'
+        : '尚未取得通知權限，請再試一次並選擇允許。');
+}
+function sendDesktop(title,body){
+    return new Promise((resolve,reject)=>{
+        const notification=new Notification(title,{body});
+        const timer=setTimeout(()=>finish(Error('尚未收到顯示回報。請檢查 Windows 的通知與勿擾設定。')),10000);
+        function finish(error){
+            clearTimeout(timer);
+            notification.onshow=notification.onerror=null;
+            if(error) reject(error); else resolve();
+        }
+        notification.onshow=()=>finish();
+        notification.onerror=()=>finish(Error('無法顯示桌面通知，請檢查瀏覽器及 Windows 的通知設定。'));
+    });
+}
+$('notify').onclick=async()=>{
+    $('notify').disabled=true;
+    try{
+        const enable=!notificationsEnabled();
+        if(enable) await allowDesktop();
+        localStorage.setItem(noticeKey,enable?'on':'off');
+        $('msg').textContent=enable?'桌面通知已開啟，請保留此分頁。':'桌面通知已關閉。';
+    }catch(error){ reportNotice(error) }
+    finally{ notice(); $('notify').disabled=false }
+};
+$('testNotify').onclick=async()=>{
+    $('testNotify').disabled=true;
+    try{
+        // A one-time test must not opt the user into recurring alerts.
+        if(localStorage.getItem(noticeKey)===null && !notificationsEnabled()) localStorage.setItem(noticeKey,'off');
+        await allowDesktop();
+        await sendDesktop('東横INN · 測試通知','這是空房追蹤工具的桌面通知測試。');
+        window.alert('測試成功！');
+    }catch(error){ reportNotice(error) }
+    finally{ notice(); $('testNotify').disabled=false }
+};
+window.addEventListener('focus',notice);
+window.addEventListener('storage',event=>{if(event.key===noticeKey) notice()});
+async function init(){hotels=await(await fetch('/hotels')).json();for(const [k,v] of Object.entries(hotels).sort()){const o=el('option','');o.value=k+' '+v;$('choices').append(o)}notice();await refresh();setInterval(refresh,4000)}init().catch(()=>{$('status').textContent='分店清單載入失敗，請重新整理。'});
+</script></html>
